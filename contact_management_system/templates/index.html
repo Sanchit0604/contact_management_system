@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}All Contacts — ContactHub{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Contacts</h1>
+        <p class="subtitle">{{ contacts | length }} contact(s) found</p>
+    </div>
+    <a href="{{ url_for('add_contact') }}" class="btn btn-primary">+ Add Contact</a>
+</div>
+
+<!-- ===== Search Bar ===== -->
+<form method="GET" action="{{ url_for('index') }}" class="search-form">
+    <input
+        type="text"
+        name="q"
+        value="{{ query }}"
+        placeholder="&#128269; Search by name or phone..."
+        class="search-input"
+    />
+    <button type="submit" class="btn btn-search">Search</button>
+    {% if query %}
+        <a href="{{ url_for('index') }}" class="btn btn-clear">&#10005; Clear</a>
+    {% endif %}
+</form>
+
+<!-- ===== Contacts Table ===== -->
+{% if contacts %}
+<div class="table-wrapper">
+    <table class="contacts-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for contact in contacts %}
+            <tr>
+                <td class="td-id">{{ loop.index }}</td>
+                <td class="td-name">
+                    <span class="avatar">{{ contact.name[0].upper() }}</span>
+                    {{ contact.name }}
+                </td>
+                <td>{{ contact.phone }}</td>
+                <td><a href="mailto:{{ contact.email }}" class="email-link">{{ contact.email }}</a></td>
+                <td class="td-actions">
+                    <a href="{{ url_for('edit_contact', contact_id=contact.id) }}" class="btn btn-edit">&#9998; Edit</a>
+                    <a href="{{ url_for('delete_contact', contact_id=contact.id) }}"
+                       class="btn btn-delete"
+                       onclick="return confirm('Delete {{ contact.name }}?')">
+                        &#128465; Delete
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>&#128101; No contacts found.
+        {% if query %}
+            Try a different search term or <a href="{{ url_for('index') }}">view all</a>.
+        {% else %}
+            <a href="{{ url_for('add_contact') }}">Add your first contact!</a>
+        {% endif %}
+    </p>
+</div>
+{% endif %}
+
+{% endblock %}
